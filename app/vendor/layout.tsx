@@ -1,0 +1,68 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { LayoutDashboard, ShoppingCart, Package, DollarSign, Settings, Store, ArrowLeft } from 'lucide-react';
+
+export default function VendorLayout({ children }: { children: React.ReactNode }) {
+    const pathname = usePathname();
+
+    const navItems = [
+        { label: 'Overview', icon: LayoutDashboard, href: '/vendor/dashboard' },
+        { label: 'Products', icon: Package, href: '/vendor/products' },
+        { label: 'Orders', icon: ShoppingCart, href: '/vendor/orders' },
+        { label: 'Earnings', icon: DollarSign, href: '/vendor/earnings' },
+    ];
+
+    return (
+        <div className="flex min-h-screen bg-gray-50/50">
+            {/* Sidebar */}
+            <aside className="w-64 bg-white border-r hidden md:flex flex-col sticky top-16 h-[calc(100vh-4rem)]">
+                <div className="p-6 border-b">
+                    <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 bg-green-600 rounded-xl flex items-center justify-center text-white">
+                            <Store className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="font-bold text-gray-900 leading-tight">Vendor Portal</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">Verified Merchant</p>
+                        </div>
+                    </div>
+                </div>
+
+                <nav className="flex-1 p-4 space-y-2">
+                    {navItems.map((item) => (
+                        <Link key={item.href} href={item.href}>
+                            <Button
+                                variant={pathname === item.href ? 'secondary' : 'ghost'}
+                                className={`w-full justify-start h-12 rounded-xl transition-all ${pathname === item.href ? 'bg-green-50 text-green-700 font-bold' : 'text-gray-500'}`}
+                            >
+                                <item.icon className={`mr-3 h-5 w-5 ${pathname === item.href ? 'text-green-600' : ''}`} />
+                                {item.label}
+                            </Button>
+                        </Link>
+                    ))}
+                </nav>
+
+                <div className="p-4 border-t space-y-2">
+                    <Link href="/">
+                        <Button variant="ghost" className="w-full justify-start text-xs text-muted-foreground hover:text-green-600">
+                            <ArrowLeft className="mr-2 h-3 w-3" /> Back to Marketplace
+                        </Button>
+                    </Link>
+                    <Link href="/dashboard/profile">
+                        <Button variant="ghost" className="w-full justify-start text-xs text-muted-foreground">
+                            <Settings className="mr-2 h-3 w-3" /> Business Settings
+                        </Button>
+                    </Link>
+                </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 p-8">
+                {children}
+            </main>
+        </div>
+    );
+}
