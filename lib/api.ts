@@ -12,14 +12,17 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
-    const headers = {
+    const isInternalRequest = endpoint.startsWith('/') || endpoint.startsWith(API_BASE_URL);
+
+    const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        ...options.headers,
+        ...((token && isInternalRequest) ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(options.headers as Record<string, string>),
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -35,13 +38,17 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
 
         if (!response.ok && response.status !== 401) {
             const errorData = await response.json().catch(() => ({}));
-            console.error(`API Error [${response.status}]:`, errorData);
-            // toast.error(errorData.detail || "Something went wrong");
+            // Only log non-sensitive error info in production
+            if (process.env.NODE_ENV !== 'production') {
+                console.error(`API Error [${response.status}]:`, errorData);
+            }
         }
 
         return response;
     } catch (error) {
-        console.error("Network Error:", error);
+        if (process.env.NODE_ENV !== 'production') {
+            console.error("Network Error:", error);
+        }
         if (typeof window !== 'undefined') {
             toast.error("Network error. Please check your connection.");
         }
