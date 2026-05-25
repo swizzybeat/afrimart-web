@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Package, Truck, CheckCircle2, XCircle, Clock, Star, MessageSquare, ChevronRight } from "lucide-react";
+import Image from 'next/image';
 import { toast } from 'sonner';
 
 export default function BuyerOrdersPage() {
@@ -91,8 +92,13 @@ export default function BuyerOrdersPage() {
                                         <div className="space-y-4">
                                             {order.items.map((item: any) => (
                                                 <div key={item.id} className="flex gap-4">
-                                                    <div className="h-16 w-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                                                        <img src={JSON.parse(item.vendorProduct.images)?.[0]} className="w-full h-full object-cover" />
+                                                    <div className="relative h-16 w-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                                        <Image
+                                                            src={JSON.parse(item.vendorProduct.images)?.[0] || 'https://via.placeholder.com/64'}
+                                                            alt={item.vendorProduct.baseProduct.name}
+                                                            fill
+                                                            className="object-cover"
+                                                        />
                                                     </div>
                                                     <div>
                                                         <p className="font-bold text-sm uppercase line-clamp-1">{item.vendorProduct.baseProduct.name}</p>
