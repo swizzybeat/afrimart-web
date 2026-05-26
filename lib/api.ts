@@ -11,15 +11,20 @@ export const ROLES = {
 
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
 
-    const headers = {
+    const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        ...options.headers,
+        ...options.headers as Record<string, string>,
     };
 
+    // Only add authorization if it's our internal API
+    if (token && url.startsWith(API_BASE_URL)) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -66,6 +71,7 @@ export function setUserSession(token: string, user: any) {
     localStorage.setItem('user', JSON.stringify(user));
     // Set in cookies for middleware protection
     const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax`;
-    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax`;
+    const secure = window.location.protocol === 'https:' ? '; secure' : '';
+    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax${secure}`;
+    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax${secure}`;
 }

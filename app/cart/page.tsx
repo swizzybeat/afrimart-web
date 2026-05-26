@@ -3,13 +3,42 @@
 import { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ShoppingBasket, Trash2, Plus, Minus, ArrowRight, Wallet } from "lucide-react";
 import Link from 'next/link';
 import { toast } from 'sonner';
 
+interface BaseProduct {
+    name: string;
+}
+
+interface Vendor {
+    fullName: string;
+}
+
+interface VendorProduct {
+    id: number;
+    baseProduct: BaseProduct;
+    images: string;
+    vendor: Vendor;
+}
+
+interface CartItem {
+    id: number;
+    vendorProduct: VendorProduct;
+    quantity: number;
+    priceAtAdd: number;
+}
+
+interface Cart {
+    items: CartItem[];
+    totalItems: number;
+    totalPrice: number;
+}
+
 export default function CartPage() {
-    const [cart, setCart] = useState<any>(null);
+    const [cart, setCart] = useState<Cart | null>(null);
     const [loading, setLoading] = useState(true);
 
     const fetchCart = async () => {
@@ -104,7 +133,7 @@ export default function CartPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                 {/* Items List */}
                 <div className="lg:col-span-2 space-y-6">
-                    {cart.items.map((item: any) => (
+                    {cart.items.map((item: CartItem) => (
                         <Card key={item.id} className="border-none bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow rounded-2xl">
                             <CardContent className="p-6">
                                 <div className="flex gap-6">
