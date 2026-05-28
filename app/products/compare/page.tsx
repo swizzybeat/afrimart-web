@@ -60,7 +60,7 @@ function CompareContent() {
                                 <TableHead key={p.id} className="min-w-[250px] p-6">
                                     <div className="flex flex-col gap-4">
                                         <div className="h-32 rounded-xl bg-gray-100 overflow-hidden">
-                                            <img src={JSON.parse(p.images)?.[0]} className="w-full h-full object-cover" />
+                                            <img src={JSON.parse(p.images)?.[0]} className="w-full h-full object-cover" alt={p.baseProduct.name} />
                                         </div>
                                         <div>
                                             <p className="text-xs font-bold text-green-600 uppercase mb-1">{p.baseProduct.brand}</p>

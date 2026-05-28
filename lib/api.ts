@@ -12,14 +12,17 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
+    const isInternalRequest = endpoint.startsWith('/') || endpoint.startsWith(API_BASE_URL);
+
     const headers = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(token && isInternalRequest ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
-    };
+    } as Record<string, string>;
 
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -49,18 +52,25 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     }
 }
 
-export function getCurrentUser() {
+export function getCurrentUser(): User | null {
     if (typeof window === 'undefined') return null;
     const userStr = localStorage.getItem('user');
     if (!userStr) return null;
     try {
-        return JSON.parse(userStr);
+        return JSON.parse(userStr) as User;
     } catch {
         return null;
     }
 }
 
-export function setUserSession(token: string, user: any) {
+export interface User {
+    id: string;
+    email: string;
+    fullName?: string;
+    role: keyof typeof ROLES;
+}
+
+export function setUserSession(token: string, user: User) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));

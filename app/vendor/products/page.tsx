@@ -74,7 +74,7 @@ export default function VendorProductsPage() {
                                     <TableRow key={product.id} className="hover:bg-gray-50/50 transition-colors">
                                         <TableCell className="px-6">
                                             <div className="h-12 w-12 bg-gray-100 rounded-lg overflow-hidden border">
-                                                <img src={JSON.parse(product.images)?.[0]} className="w-full h-full object-cover" />
+                                                <img src={JSON.parse(product.images)?.[0]} className="w-full h-full object-cover" alt={product.baseProduct.name} />
                                             </div>
                                         </TableCell>
                                         <TableCell className="px-6">
