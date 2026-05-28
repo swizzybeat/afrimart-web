@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ShoppingBasket, Trash2, Plus, Minus, ArrowRight, Wallet } from "lucide-react";
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -112,6 +113,7 @@ export default function CartPage() {
                                         <img
                                             src={JSON.parse(item.vendorProduct.images)?.[0]}
                                             className="w-full h-full object-cover"
+                                            alt={item.vendorProduct.baseProduct.name}
                                         />
                                     </div>
                                     <div className="flex-1 min-w-0">

@@ -19,15 +19,15 @@ export function middleware(request: NextRequest) {
 
     // Role-specific protection
     if (pathname.startsWith('/admin') && role !== 'ADMIN') {
-        return NextResponse.redirect(new URL('/', request.url));
+        return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
     if (pathname.startsWith('/vendor') && role !== 'VENDOR' && role !== 'ADMIN') {
-        return NextResponse.redirect(new URL('/', request.url));
+        return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
     if (pathname.startsWith('/courier') && role !== 'COURIER' && role !== 'ADMIN') {
-        return NextResponse.redirect(new URL('/', request.url));
+        return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
     // Redirect logged-in users away from auth pages
