@@ -30,7 +30,7 @@ export default function Home() {
             <div className="flex flex-col justify-center space-y-8 text-center lg:text-left">
               <div className="space-y-4">
                 <Badge variant="outline" className="w-fit mx-auto lg:mx-0 border-green-200 bg-green-50 text-green-700 hover:bg-green-100 hover:text-green-800 transition-colors px-3 py-1 text-sm font-medium tracking-wide rounded-full">
-                  🌍 Africa's Premier Hyperlocal Marketplace
+                  🌍 Africa&apos;s Premier Hyperlocal Marketplace
                 </Badge>
                 <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl text-gray-900 dark:text-white leading-[1.1]">
                   Commerce <br className="hidden lg:block" />
@@ -127,7 +127,7 @@ export default function Home() {
                 BROWSE YOUR <span className="text-green-600">NEIGHBORHOOD</span>
               </h2>
               <p className="text-gray-500 dark:text-gray-400 text-lg font-medium leading-relaxed">
-                Find the freshest products and most reliable services just around the corner. Precise location tracking ensures you see exactly what's available now.
+                Find the freshest products and most reliable services just around the corner. Precise location tracking ensures you see exactly what&apos;s available now.
               </p>
             </div>
             <Link href="/map">
