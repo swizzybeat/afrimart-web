@@ -101,7 +101,7 @@ export default function ProductListingPage() {
                         </div>
                     ) : products.length === 0 ? (
                         <div className="text-center py-20">
-                            <p className="text-lg text-muted-foreground">No products found for "{search}"</p>
+                            <p className="text-lg text-muted-foreground">No products found for &quot;{search}&quot;</p>
                             <Button variant="link" onClick={() => fetchProducts('')}>Clear search</Button>
                         </div>
                     ) : (
