@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { apiRequest } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -35,12 +36,7 @@ export default function OrderTrackingPage() {
 
     const fetchOrder = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-
-            const res = await fetch(`${API_URL}/orders/${params.id}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const res = await apiRequest(`/orders/${params.id}`);
 
             if (res.ok) {
                 const data = await res.json();
@@ -63,12 +59,8 @@ export default function OrderTrackingPage() {
         if (!confirm('Are you sure the item is in good condition? This will release funds to the seller.')) return;
         setConfirming(true);
         try {
-            const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-
-            const res = await fetch(`${API_URL}/orders/${params.id}/confirm`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
+            const res = await apiRequest(`/orders/${params.id}/confirm`, {
+                method: 'POST'
             });
 
             if (res.ok) {

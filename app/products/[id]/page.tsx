@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Star, Truck, ShieldCheck, MapPin, ShoppingCart, ArrowLeft, Info, Store } from "lucide-react";
+import Image from 'next/image';
 import { toast } from 'sonner';
 
 export default function ProductDetailsPage() {
@@ -69,11 +70,14 @@ export default function ProductDetailsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                 {/* Visuals */}
                 <div className="space-y-4">
-                    <div className="aspect-square bg-gray-50 rounded-3xl overflow-hidden border border-gray-100">
-                        <img
-                            src={images[0] || 'https://via.placeholder.com/600'}
+                    <div className="aspect-square bg-gray-50 rounded-3xl overflow-hidden border border-gray-100 relative">
+                        <Image
+                            src={images[0] || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc'}
                             alt={product.baseProduct.name}
-                            className="w-full h-full object-cover"
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            priority
                         />
                     </div>
                 </div>

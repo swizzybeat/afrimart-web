@@ -30,7 +30,7 @@ export default function Home() {
             <div className="flex flex-col justify-center space-y-8 text-center lg:text-left">
               <div className="space-y-4">
                 <Badge variant="outline" className="w-fit mx-auto lg:mx-0 border-green-200 bg-green-50 text-green-700 hover:bg-green-100 hover:text-green-800 transition-colors px-3 py-1 text-sm font-medium tracking-wide rounded-full">
-                  🌍 Africa's Premier Hyperlocal Marketplace
+                  🌍 Africa&apos;s Premier Hyperlocal Marketplace
                 </Badge>
                 <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl text-gray-900 dark:text-white leading-[1.1]">
                   Commerce <br className="hidden lg:block" />
@@ -53,7 +53,7 @@ export default function Home() {
                 </Button>
               </div>
               <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
-                Try "Jollof Rice in Ikeja" or "Laptops in Yaba"
+                Try &quot;Jollof Rice in Ikeja&quot; or &quot;Laptops in Yaba&quot;
               </p>
             </div>
 
