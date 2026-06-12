@@ -28,9 +28,14 @@ export default function OrderChat({ orderId }: { orderId: string }) {
     };
 
     useEffect(() => {
-        fetchMessages();
+        const timeoutId = setTimeout(() => {
+            fetchMessages();
+        }, 0);
         const interval = setInterval(fetchMessages, 5000); // Polling every 5s
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            clearTimeout(timeoutId);
+        };
     }, [orderId]);
 
     useEffect(() => {

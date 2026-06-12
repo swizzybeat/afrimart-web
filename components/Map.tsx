@@ -55,7 +55,14 @@ export default function MapComponent({ compact = false }: MapProps) {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
     useEffect(() => {
-        setIsMounted(true);
+        const timeoutId = setTimeout(() => {
+            setIsMounted(true);
+        }, 0);
+        return () => clearTimeout(timeoutId);
+    }, []);
+
+    useEffect(() => {
+        if (!isMounted) return;
 
         // Geolocation
         if (navigator.geolocation) {

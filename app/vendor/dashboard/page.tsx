@@ -31,7 +31,7 @@ export default function VendorDashboardPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Business Overview</h1>
-                    <p className="text-muted-foreground">Welcome back! Here's what's happening with your store.</p>
+                    <p className="text-muted-foreground">Welcome back! Here&apos;s what&apos;s happening with your store.</p>
                 </div>
                 <Badge variant="outline" className="w-fit bg-green-50 text-green-700 border-green-200 px-4 py-1 text-sm font-bold rounded-lg uppercase tracking-tight">
                     Premium Seller Status
@@ -114,7 +114,7 @@ export default function VendorDashboardPage() {
                                     <span className="text-white/60 text-xs">2h ago</span>
                                 </div>
                                 <p className="text-sm font-medium leading-relaxed">
-                                    <strong>Shea Butter (500g)</strong> is selling fast. You'll stock out in <span className="text-orange-300 font-bold">3 days</span> at current rate. Restock soon!
+                                    <strong>Shea Butter (500g)</strong> is selling fast. You&apos;ll stock out in <span className="text-orange-300 font-bold">3 days</span> at current rate. Restock soon!
                                 </p>
                             </div>
 
