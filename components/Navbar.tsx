@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut } from "lucide-react";
+import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut, X } from "lucide-react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export default function Navbar() {
     const router = useRouter();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [userRole, setUserRole] = useState<string | null>(null);
+    const [isOpen, setIsOpen] = useState(false);
 
     const checkAuth = () => {
         const token = localStorage.getItem('token');
@@ -129,10 +131,94 @@ export default function Navbar() {
                         </div>
                     )}
 
-                    {/* Mobile Menu Button - Placeholder */}
-                    <Button variant="ghost" size="icon" className="md:hidden">
-                        <Menu className="h-5 w-5" />
-                    </Button>
+                    {/* Mobile Menu */}
+                    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open Menu">
+                                <Menu className="h-5 w-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                            <SheetHeader className="text-left">
+                                <SheetTitle className="flex items-center gap-2">
+                                    <div className="h-8 w-8 bg-green-600 rounded-lg flex items-center justify-center">
+                                        <span className="text-white font-bold text-lg">A</span>
+                                    </div>
+                                    Afrimart
+                                </SheetTitle>
+                            </SheetHeader>
+                            <div className="flex flex-col gap-4 py-8">
+                                <Link
+                                    href="/map"
+                                    className="text-lg font-semibold flex items-center gap-2 hover:text-green-600"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    <MapPin className="h-5 w-5" /> Near Me
+                                </Link>
+                                <Link
+                                    href="/categories"
+                                    className="text-lg font-semibold hover:text-green-600"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    Categories
+                                </Link>
+                                {(!userRole || userRole === 'BUYER') && (
+                                    <Link
+                                        href="/sell"
+                                        className="text-lg font-semibold hover:text-green-600"
+                                        onClick={() => setIsOpen(false)}
+                                    >
+                                        Become a Seller
+                                    </Link>
+                                )}
+                                {isLoggedIn && (
+                                    <Link
+                                        href="/messages"
+                                        className="text-lg font-semibold flex items-center gap-2 hover:text-green-600"
+                                        onClick={() => setIsOpen(false)}
+                                    >
+                                        <MessageSquare className="h-5 w-5" /> Messages
+                                    </Link>
+                                )}
+                                <hr className="my-2" />
+                                {isLoggedIn ? (
+                                    <>
+                                        <Link
+                                            href={
+                                                userRole === 'VENDOR' ? '/vendor/dashboard' :
+                                                    userRole === 'COURIER' ? '/courier/deliveries' :
+                                                        userRole === 'ADMIN' ? '/admin/dashboard' :
+                                                            '/dashboard'
+                                            }
+                                            className="text-lg font-semibold flex items-center gap-2 hover:text-green-600"
+                                            onClick={() => setIsOpen(false)}
+                                        >
+                                            <User className="h-5 w-5" /> Account Dashboard
+                                        </Link>
+                                        <Button
+                                            variant="ghost"
+                                            className="justify-start px-0 text-lg font-semibold text-red-600 hover:text-red-700 hover:bg-transparent"
+                                            onClick={() => {
+                                                handleLogout();
+                                                setIsOpen(false);
+                                            }}
+                                        >
+                                            <LogOut className="h-5 w-5 mr-2" /> Logout
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <div className="flex flex-col gap-2 pt-2">
+                                        <Link href="/auth/login" onClick={() => setIsOpen(false)}>
+                                            <Button variant="outline" className="w-full font-bold h-12 rounded-xl">Sign In</Button>
+                                        </Link>
+                                        <Link href="/auth/register" onClick={() => setIsOpen(false)}>
+                                            <Button className="w-full bg-green-600 hover:bg-green-700 font-bold h-12 rounded-xl">Join Afrimart</Button>
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </div>
         </header>
