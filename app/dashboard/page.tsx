@@ -58,7 +58,7 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between mb-8">
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.full_name?.split(' ')[0] || 'User'}!</h1>
-                        <p className="text-gray-500 mt-1">Here's what's happening with your account.</p>
+                        <p className="text-gray-500 mt-1">Here&apos;s what&apos;s happening with your account.</p>
                     </div>
                     <Link href="/map">
                         <Button>Continue Shopping</Button>

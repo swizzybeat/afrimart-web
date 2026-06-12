@@ -1,6 +1,8 @@
 import { toast } from "sonner";
+import { User } from "./types";
+import { env } from "./env";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = env.NEXT_PUBLIC_API_URL;
 
 export const ROLES = {
     BUYER: 'BUYER',
@@ -12,14 +14,28 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
-    const headers = {
+    // Only append Authorization for internal requests
+    let isInternal = endpoint.startsWith('/');
+    if (!isInternal) {
+        try {
+            const urlObj = new URL(endpoint);
+            const baseUrlObj = new URL(API_BASE_URL);
+            isInternal = urlObj.origin === baseUrlObj.origin;
+        } catch {
+            isInternal = false;
+        }
+    }
+
+    const headers: HeadersInit = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(token && isInternal ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
     };
 
+    const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -60,12 +76,13 @@ export function getCurrentUser() {
     }
 }
 
-export function setUserSession(token: string, user: any) {
+export function setUserSession(token: string, user: User) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
     // Set in cookies for middleware protection
     const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax`;
-    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax`;
+    const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; secure' : '';
+    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax${secure}`;
+    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax${secure}`;
 }

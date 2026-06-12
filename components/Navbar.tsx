@@ -26,13 +26,18 @@ export default function Navbar() {
     };
 
     useEffect(() => {
-        checkAuth();
+        const timeoutId = setTimeout(() => {
+            checkAuth();
+        }, 0);
 
         // Listen for custom auth events to update state instantly
         const handleAuthChange = () => checkAuth();
         window.addEventListener('auth-change', handleAuthChange);
 
-        return () => window.removeEventListener('auth-change', handleAuthChange);
+        return () => {
+            window.removeEventListener('auth-change', handleAuthChange);
+            clearTimeout(timeoutId);
+        };
     }, []);
 
     const handleLogout = () => {
