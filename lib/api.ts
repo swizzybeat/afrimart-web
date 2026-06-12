@@ -1,6 +1,7 @@
 import { toast } from "sonner";
+import { ENV } from "./env";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = ENV.NEXT_PUBLIC_API_URL;
 
 export const ROLES = {
     BUYER: 'BUYER',
@@ -12,14 +13,19 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
+    const isInternalRequest = endpoint.startsWith('/') || endpoint.startsWith(API_BASE_URL);
+    const url = isInternalRequest && endpoint.startsWith('/')
+        ? `${API_BASE_URL}${endpoint}`
+        : endpoint;
+
     const headers = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(token && isInternalRequest ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -66,6 +72,7 @@ export function setUserSession(token: string, user: any) {
     localStorage.setItem('user', JSON.stringify(user));
     // Set in cookies for middleware protection
     const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax`;
-    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax`;
+    const secure = window.location.protocol === 'https:' ? 'secure;' : '';
+    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax; ${secure}`;
+    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax; ${secure}`;
 }

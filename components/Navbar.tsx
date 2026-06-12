@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut } from "lucide-react";
+import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut, X } from "lucide-react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Navbar() {
     const router = useRouter();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [userRole, setUserRole] = useState<string | null>(null);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const checkAuth = () => {
         const token = localStorage.getItem('token');
@@ -129,10 +131,111 @@ export default function Navbar() {
                         </div>
                     )}
 
-                    {/* Mobile Menu Button - Placeholder */}
-                    <Button variant="ghost" size="icon" className="md:hidden">
-                        <Menu className="h-5 w-5" />
-                    </Button>
+                    {/* Mobile Menu */}
+                    <div className="md:hidden">
+                        <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                            <SheetTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <Menu className="h-5 w-5" />
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent side="right" className="w-[300px] sm:w-[400px] border-l-0 bg-white dark:bg-gray-950 p-0">
+                                <SheetHeader className="p-6 border-b border-gray-100 dark:border-gray-800">
+                                    <SheetTitle className="flex items-center gap-3">
+                                        <div className="h-8 w-8 bg-green-600 rounded-lg flex items-center justify-center">
+                                            <span className="text-white font-bold text-lg">A</span>
+                                        </div>
+                                        <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white">
+                                            Afrimart
+                                        </span>
+                                    </SheetTitle>
+                                </SheetHeader>
+                                <nav className="flex flex-col p-6 gap-2">
+                                    <Link
+                                        href="/map"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="flex items-center gap-4 p-4 rounded-2xl hover:bg-green-50 dark:hover:bg-green-900/10 text-gray-700 dark:text-gray-300 transition-colors font-semibold"
+                                    >
+                                        <div className="p-2 bg-green-100 dark:bg-green-900/30 text-green-600 rounded-xl">
+                                            <MapPin className="h-5 w-5" />
+                                        </div>
+                                        Near Me
+                                    </Link>
+                                    <Link
+                                        href="/categories"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="flex items-center gap-4 p-4 rounded-2xl hover:bg-blue-50 dark:hover:bg-blue-900/10 text-gray-700 dark:text-gray-300 transition-colors font-semibold"
+                                    >
+                                        <div className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-xl">
+                                            <Menu className="h-5 w-5" />
+                                        </div>
+                                        Categories
+                                    </Link>
+                                    {(!userRole || userRole === 'BUYER') && (
+                                        <Link
+                                            href="/sell"
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className="flex items-center gap-4 p-4 rounded-2xl hover:bg-orange-50 dark:hover:bg-orange-900/10 text-gray-700 dark:text-gray-300 transition-colors font-semibold"
+                                        >
+                                            <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-xl">
+                                                <User className="h-5 w-5" />
+                                            </div>
+                                            Become a Seller
+                                        </Link>
+                                    )}
+                                    {isLoggedIn && (
+                                        <Link
+                                            href="/messages"
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className="flex items-center gap-4 p-4 rounded-2xl hover:bg-purple-50 dark:hover:bg-purple-900/10 text-gray-700 dark:text-gray-300 transition-colors font-semibold"
+                                        >
+                                            <div className="p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-xl">
+                                                <MessageSquare className="h-5 w-5" />
+                                            </div>
+                                            Messages
+                                        </Link>
+                                    )}
+
+                                    <div className="mt-8 pt-8 border-t border-gray-100 dark:border-gray-800 flex flex-col gap-4">
+                                        {!isLoggedIn ? (
+                                            <>
+                                                <Link href="/auth/login" onClick={() => setIsMobileMenuOpen(false)}>
+                                                    <Button variant="outline" className="w-full h-12 rounded-xl font-bold">Sign In</Button>
+                                                </Link>
+                                                <Link href="/auth/register" onClick={() => setIsMobileMenuOpen(false)}>
+                                                    <Button className="w-full h-12 bg-green-600 hover:bg-green-700 rounded-xl font-bold">Join Afrimart</Button>
+                                                </Link>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Link
+                                                    href={
+                                                        userRole === 'VENDOR' ? '/vendor/dashboard' :
+                                                        userRole === 'COURIER' ? '/courier/deliveries' :
+                                                        userRole === 'ADMIN' ? '/admin/dashboard' :
+                                                        '/dashboard'
+                                                    }
+                                                    onClick={() => setIsMobileMenuOpen(false)}
+                                                >
+                                                    <Button className="w-full h-12 bg-green-600 hover:bg-green-700 rounded-xl font-bold">My Account</Button>
+                                                </Link>
+                                                <Button
+                                                    variant="ghost"
+                                                    onClick={() => {
+                                                        handleLogout();
+                                                        setIsMobileMenuOpen(false);
+                                                    }}
+                                                    className="w-full h-12 text-red-600 font-bold hover:bg-red-50 hover:text-red-700 rounded-xl"
+                                                >
+                                                    <LogOut className="h-5 w-5 mr-2" /> Logout
+                                                </Button>
+                                            </>
+                                        )}
+                                    </div>
+                                </nav>
+                            </SheetContent>
+                        </Sheet>
+                    </div>
                 </div>
             </div>
         </header>
