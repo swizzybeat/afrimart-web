@@ -2,9 +2,16 @@
 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut } from "lucide-react";
+import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut, X } from "lucide-react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from "@/components/ui/sheet";
 
 export default function Navbar() {
     const router = useRouter();
@@ -22,6 +29,8 @@ export default function Navbar() {
             } catch (e) {
                 console.error(e);
             }
+        } else {
+            setUserRole(null);
         }
     };
 
@@ -38,9 +47,24 @@ export default function Navbar() {
     const handleLogout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        // Clear cookies
+        document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
+        document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
         window.dispatchEvent(new Event('auth-change')); // Notify self
         router.push('/auth/login');
     };
+
+    const navLinks = [
+        { href: '/map', label: 'Near Me', icon: MapPin },
+        { href: '/categories', label: 'Categories' },
+        { href: '/sell', label: 'Become a Seller', buyerOnly: true },
+        { href: '/messages', label: 'Messages', icon: MessageSquare, authOnly: true },
+    ];
+
+    const accountLink = userRole === 'VENDOR' ? '/vendor/dashboard' :
+        userRole === 'COURIER' ? '/courier/deliveries' :
+            userRole === 'ADMIN' ? '/admin/dashboard' :
+                '/dashboard';
 
     return (
         <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:bg-gray-950/95 dark:backdrop-blur dark:supports-[backdrop-filter]:bg-gray-950/60">
@@ -55,27 +79,20 @@ export default function Navbar() {
                 </Link>
 
                 <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-                    <Link href="/map" className="transition-colors hover:text-green-600 flex items-center gap-2">
-                        <MapPin className="h-4 w-4" /> Near Me
-                    </Link>
-                    <Link href="/categories" className="transition-colors hover:text-green-600">
-                        Categories
-                    </Link>
-                    {(!userRole || userRole === 'BUYER') && (
-                        <Link href="/sell" className="transition-colors hover:text-green-600">
-                            Become a Seller
-                        </Link>
-                    )}
-                    {isLoggedIn && (
-                        <Link href="/messages" className="transition-colors hover:text-green-600 flex items-center gap-2">
-                            <MessageSquare className="h-4 w-4" /> Messages
-                        </Link>
-                    )}
+                    {navLinks.map((link) => {
+                        if (link.buyerOnly && userRole && userRole !== 'BUYER') return null;
+                        if (link.authOnly && !isLoggedIn) return null;
+                        return (
+                            <Link key={link.href} href={link.href} className="transition-colors hover:text-green-600 flex items-center gap-2">
+                                {link.icon && <link.icon className="h-4 w-4" />} {link.label}
+                            </Link>
+                        );
+                    })}
                 </nav>
 
                 <div className="flex items-center gap-4">
                     <Link href="/cart">
-                        <Button variant="ghost" size="icon" className="relative group">
+                        <Button variant="ghost" size="icon" className="relative group" aria-label="View Cart">
                             <ShoppingCart className="h-5 w-5 transition-transform group-hover:scale-110" />
                             <span className="sr-only">Cart</span>
                         </Button>
@@ -94,13 +111,8 @@ export default function Navbar() {
                                 </span>
                             </div>
 
-                            <Link href={
-                                userRole === 'VENDOR' ? '/vendor/dashboard' :
-                                    userRole === 'COURIER' ? '/courier/deliveries' :
-                                        userRole === 'ADMIN' ? '/admin/dashboard' :
-                                            '/dashboard'
-                            }>
-                                <Button variant="ghost" size="icon" className="group rounded-xl border border-transparent hover:border-gray-100">
+                            <Link href={accountLink}>
+                                <Button variant="ghost" size="icon" className="group rounded-xl border border-transparent hover:border-gray-100" aria-label="User Account">
                                     <User className="h-5 w-5 transition-transform group-hover:scale-110" />
                                     <span className="sr-only">Account</span>
                                 </Button>
@@ -110,6 +122,7 @@ export default function Navbar() {
                                 size="sm"
                                 onClick={handleLogout}
                                 className="text-red-600 hover:text-red-700 hover:bg-neutral-100 hidden sm:flex font-semibold"
+                                aria-label="Logout"
                             >
                                 <LogOut className="h-4 w-4 mr-2" /> Logout
                             </Button>
@@ -129,10 +142,60 @@ export default function Navbar() {
                         </div>
                     )}
 
-                    {/* Mobile Menu Button - Placeholder */}
-                    <Button variant="ghost" size="icon" className="md:hidden">
-                        <Menu className="h-5 w-5" />
-                    </Button>
+                    {/* Mobile Menu */}
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open Menu">
+                                <Menu className="h-5 w-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                            <SheetHeader>
+                                <SheetTitle className="text-left text-2xl font-black">Afrimart</SheetTitle>
+                            </SheetHeader>
+                            <div className="flex flex-col gap-4 mt-8">
+                                {navLinks.map((link) => {
+                                    if (link.buyerOnly && userRole && userRole !== 'BUYER') return null;
+                                    if (link.authOnly && !isLoggedIn) return null;
+                                    return (
+                                        <Link
+                                            key={link.href}
+                                            href={link.href}
+                                            className="text-lg font-semibold hover:text-green-600 transition-colors flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50"
+                                        >
+                                            {link.icon && <link.icon className="h-5 w-5" />} {link.label}
+                                        </Link>
+                                    );
+                                })}
+                                <hr className="my-2" />
+                                {isLoggedIn ? (
+                                    <>
+                                        <Link
+                                            href={accountLink}
+                                            className="text-lg font-semibold hover:text-green-600 transition-colors flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50"
+                                        >
+                                            <User className="h-5 w-5" /> My Account
+                                        </Link>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="text-lg font-semibold text-red-600 hover:text-red-700 transition-colors flex items-center gap-3 p-2 rounded-lg hover:bg-red-50"
+                                        >
+                                            <LogOut className="h-5 w-5" /> Logout
+                                        </button>
+                                    </>
+                                ) : (
+                                    <div className="grid grid-cols-2 gap-4 mt-4">
+                                        <Link href="/auth/login" className="w-full">
+                                            <Button variant="outline" className="w-full font-bold">Sign In</Button>
+                                        </Link>
+                                        <Link href="/auth/register" className="w-full">
+                                            <Button className="w-full bg-green-600 font-bold">Join</Button>
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </div>
         </header>
