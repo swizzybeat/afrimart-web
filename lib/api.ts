@@ -12,14 +12,18 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
+    // Security: Only send token to our API origin to prevent leakage
+    const isInternalRequest = !endpoint.startsWith('http') || endpoint.startsWith(API_BASE_URL);
+
     const headers = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(token && isInternalRequest ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+        const response = await fetch(url, {
             ...options,
             headers,
         });
