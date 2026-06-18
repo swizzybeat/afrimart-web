@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function SellerProductsPage() {
     const [products, setProducts] = useState<any[]>([]);
@@ -75,7 +76,16 @@ export default function SellerProductsPage() {
                         {products.map((product) => (
                             <tr key={product.id}>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 flex items-center gap-3">
-                                    {product.image && <img src={product.image} className="w-8 h-8 rounded object-cover" />}
+                                    {product.image && (
+                                        <div className="relative w-8 h-8 rounded overflow-hidden">
+                                            <Image
+                                                src={product.image}
+                                                alt={product.title}
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        </div>
+                                    )}
                                     {product.title}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₦{Number(product.price).toLocaleString()}</td>

@@ -44,13 +44,15 @@ export default function Home() {
               </div>
               <div className="flex flex-col sm:flex-row gap-4 w-full justify-center lg:justify-start">
                 <Link href="/map">
-                  <Button size="lg" className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-semibold px-8 h-14 rounded-full shadow-lg hover:shadow-green-500/25 transition-all text-base">
+                  <Button size="lg" className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-semibold px-8 h-14 rounded-full shadow-lg hover:shadow-green-500/25 transition-all text-base" aria-label="Explore the hyperlocal map">
                     <MapPin className="mr-2 h-5 w-5" /> Explore Map
                   </Button>
                 </Link>
-                <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 rounded-full border-2 border-gray-200 hover:border-gray-900 hover:bg-transparent text-gray-900 dark:border-gray-700 dark:hover:border-white dark:text-gray-200 font-semibold text-base transition-all">
-                  Start Selling
-                </Button>
+                <Link href="/sell">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 rounded-full border-2 border-gray-200 hover:border-gray-900 hover:bg-transparent text-gray-900 dark:border-gray-700 dark:hover:border-white dark:text-gray-200 font-semibold text-base transition-all" aria-label="Start selling on Afrimart">
+                    Start Selling
+                  </Button>
+                </Link>
               </div>
               <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
                 Try "Jollof Rice in Ikeja" or "Laptops in Yaba"
