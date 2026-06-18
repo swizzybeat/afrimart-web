@@ -2,9 +2,16 @@
 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut } from "lucide-react";
+import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut, Package, Store, Truck } from "lucide-react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from "@/components/ui/sheet";
 
 export default function Navbar() {
     const router = useRouter();
@@ -129,10 +136,69 @@ export default function Navbar() {
                         </div>
                     )}
 
-                    {/* Mobile Menu Button - Placeholder */}
-                    <Button variant="ghost" size="icon" className="md:hidden">
-                        <Menu className="h-5 w-5" />
-                    </Button>
+                    {/* Mobile Menu */}
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open Menu">
+                                <Menu className="h-5 w-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                            <SheetHeader className="text-left">
+                                <SheetTitle className="text-2xl font-bold flex items-center gap-2">
+                                    <div className="h-8 w-8 bg-green-600 rounded-lg flex items-center justify-center">
+                                        <span className="text-white font-bold text-lg">A</span>
+                                    </div>
+                                    Afrimart
+                                </SheetTitle>
+                            </SheetHeader>
+                            <nav className="flex flex-col gap-4 mt-8">
+                                <Link href="/map" className="flex items-center gap-2 text-lg font-semibold hover:text-green-600 transition-colors">
+                                    <MapPin className="h-5 w-5" /> Near Me
+                                </Link>
+                                <Link href="/categories" className="flex items-center gap-2 text-lg font-semibold hover:text-green-600 transition-colors">
+                                    <Package className="h-5 w-5" /> Categories
+                                </Link>
+                                {(!userRole || userRole === 'BUYER') && (
+                                    <Link href="/sell" className="flex items-center gap-2 text-lg font-semibold hover:text-green-600 transition-colors">
+                                        <Store className="h-5 w-5" /> Become a Seller
+                                    </Link>
+                                )}
+                                {isLoggedIn && (
+                                    <>
+                                        <Link href="/messages" className="flex items-center gap-2 text-lg font-semibold hover:text-green-600 transition-colors">
+                                            <MessageSquare className="h-5 w-5" /> Messages
+                                        </Link>
+                                        <Link href={
+                                            userRole === 'VENDOR' ? '/vendor/dashboard' :
+                                                userRole === 'COURIER' ? '/courier/deliveries' :
+                                                    userRole === 'ADMIN' ? '/admin/dashboard' :
+                                                        '/dashboard'
+                                        } className="flex items-center gap-2 text-lg font-semibold hover:text-green-600 transition-colors">
+                                            <User className="h-5 w-5" /> My Account
+                                        </Link>
+                                        <Button
+                                            variant="ghost"
+                                            onClick={handleLogout}
+                                            className="justify-start px-0 text-lg font-semibold text-red-600 hover:text-red-700 hover:bg-transparent"
+                                        >
+                                            <LogOut className="h-5 w-5 mr-2" /> Logout
+                                        </Button>
+                                    </>
+                                )}
+                                {!isLoggedIn && (
+                                    <div className="flex flex-col gap-2 pt-4">
+                                        <Link href="/auth/login" className="w-full">
+                                            <Button variant="outline" className="w-full h-12 rounded-xl font-bold">Sign In</Button>
+                                        </Link>
+                                        <Link href="/auth/register" className="w-full">
+                                            <Button className="w-full h-12 bg-green-600 hover:bg-green-700 rounded-xl font-bold">Join Afrimart</Button>
+                                        </Link>
+                                    </div>
+                                )}
+                            </nav>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </div>
         </header>

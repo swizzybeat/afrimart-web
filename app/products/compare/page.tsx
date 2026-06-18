@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Check, X, Star, ShoppingCart, Truck, Store } from "lucide-react";
+import Image from 'next/image';
 import { toast } from 'sonner';
 
 function CompareContent() {
@@ -59,8 +60,13 @@ function CompareContent() {
                             {products.map(p => (
                                 <TableHead key={p.id} className="min-w-[250px] p-6">
                                     <div className="flex flex-col gap-4">
-                                        <div className="h-32 rounded-xl bg-gray-100 overflow-hidden">
-                                            <img src={JSON.parse(p.images)?.[0]} className="w-full h-full object-cover" />
+                                        <div className="h-32 rounded-xl bg-gray-100 overflow-hidden relative">
+                                            <Image
+                                                src={JSON.parse(p.images)?.[0]}
+                                                alt={p.baseProduct.name}
+                                                fill
+                                                className="object-cover"
+                                            />
                                         </div>
                                         <div>
                                             <p className="text-xs font-bold text-green-600 uppercase mb-1">{p.baseProduct.brand}</p>
