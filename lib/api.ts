@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { User } from "./types";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -60,7 +61,7 @@ export function getCurrentUser() {
     }
 }
 
-export function setUserSession(token: string, user: any) {
+export function setUserSession(token: string, user: User) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));

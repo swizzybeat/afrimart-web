@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
+import { Address, CheckoutPreview } from '@/lib/types';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,35 +12,36 @@ import { toast } from 'sonner';
 
 export default function CheckoutPage() {
     const router = useRouter();
-    const [preview, setPreview] = useState<any>(null);
-    const [addresses, setAddresses] = useState<any[]>([]);
+    const [preview, setPreview] = useState<CheckoutPreview | null>(null);
+    const [addresses, setAddresses] = useState<Address[]>([]);
     const [selectedAddress, setSelectedAddress] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
     const [success, setSuccess] = useState(false);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                // Fetch Preview
-                const prevRes = await apiRequest('/checkout/preview');
-                if (prevRes.ok) setPreview(await prevRes.json());
+    const fetchData = useCallback(async () => {
+        try {
+            // Fetch Preview
+            const prevRes = await apiRequest('/checkout/preview');
+            if (prevRes.ok) setPreview(await prevRes.json());
 
-                // Fetch Addresses
-                const addrRes = await apiRequest('/addresses');
-                if (addrRes.ok) {
-                    const data = await addrRes.json();
-                    setAddresses(data);
-                    if (data.length > 0) setSelectedAddress(data.find((a: any) => a.isDefault)?.id || data[0].id);
-                }
-            } catch (err) {
-                toast.error("Failed to load checkout data");
-            } finally {
-                setLoading(false);
+            // Fetch Addresses
+            const addrRes = await apiRequest('/addresses');
+            if (addrRes.ok) {
+                const data: Address[] = await addrRes.json();
+                setAddresses(data);
+                if (data.length > 0) setSelectedAddress(data.find((a) => a.isDefault)?.id || data[0].id);
             }
-        };
-        fetchData();
+        } catch {
+            toast.error("Failed to load checkout data");
+        } finally {
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
 
     const handlePlaceOrder = async () => {
         if (!selectedAddress) {
@@ -59,10 +61,10 @@ export default function CheckoutPage() {
                 toast.success("Order placed successfully!");
                 setTimeout(() => router.push('/orders'), 3000);
             } else {
-                const err = await res.json();
-                toast.error(err.detail || "Checkout failed");
+                const err = await res.json().catch(() => ({ detail: "Checkout failed" }));
+                toast.error(err.detail);
             }
-        } catch (err) {
+        } catch {
             toast.error("An error occurred during checkout");
         } finally {
             setProcessing(false);

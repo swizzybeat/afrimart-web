@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Package, User, Settings, LogOut, ShoppingBag, Truck, MessageSquare } from "lucide-react";
+import { Package, ShoppingBag } from "lucide-react";
 import Link from 'next/link';
+import { User, Order } from '@/lib/types';
 
 export default function DashboardPage() {
-    const [user, setUser] = useState<any>(null);
-    const [orders, setOrders] = useState<any[]>([]);
+    const [user, setUser] = useState<Partial<User> | null>(null);
+    const [orders, setOrders] = useState<Partial<Order>[]>([]);
 
     useEffect(() => {
         // Fetch user data from local storage
@@ -18,10 +19,17 @@ export default function DashboardPage() {
         const token = localStorage.getItem('token');
 
         if (storedUser) {
-            setUser(JSON.parse(storedUser));
+            try {
+                const parsed = JSON.parse(storedUser);
+                const initUser = () => setUser(parsed);
+                initUser();
+            } catch (e) {
+                console.error('Failed to parse user', e);
+            }
         } else {
             // Default mock user if none logged in (or redirect)
-            setUser({ fullName: 'Guest User', email: 'guest@afrimart.com', role: 'BUYER' });
+            const initGuest = () => setUser({ fullName: 'Guest User', email: 'guest@afrimart.com', role: 'BUYER' });
+            initGuest();
         }
 
         if (token) {
@@ -43,10 +51,10 @@ export default function DashboardPage() {
         }
     }, []);
 
-    const logout = () => {
+    const handleLogout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = '/';
+        window.location.href = '/auth/login';
     };
 
     return (
@@ -57,12 +65,15 @@ export default function DashboardPage() {
             <main className="flex-1 p-6 lg:p-10">
                 <div className="flex items-center justify-between mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.full_name?.split(' ')[0] || 'User'}!</h1>
-                        <p className="text-gray-500 mt-1">Here's what's happening with your account.</p>
+                        <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.fullName?.split(' ')[0] || 'User'}!</h1>
+                        <p className="text-gray-500 mt-1">Here&apos;s what&apos;s happening with your account.</p>
                     </div>
-                    <Link href="/map">
-                        <Button>Continue Shopping</Button>
-                    </Link>
+                    <div className="flex gap-4">
+                        <Link href="/map">
+                            <Button>Continue Shopping</Button>
+                        </Link>
+                        <Button variant="outline" onClick={handleLogout}>Log out</Button>
+                    </div>
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
@@ -82,7 +93,7 @@ export default function DashboardPage() {
                             <Package className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{orders.filter(o => o.status !== 'Delivered').length}</div>
+                            <div className="text-2xl font-bold">{orders.filter(o => o.status !== 'DELIVERED').length}</div>
                             <p className="text-xs text-muted-foreground">Arriving soon</p>
                         </CardContent>
                     </Card>
@@ -92,7 +103,7 @@ export default function DashboardPage() {
                             <ShoppingBag className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{orders.filter(o => o.status === 'Delivered').length}</div>
+                            <div className="text-2xl font-bold">{orders.filter(o => o.status === 'DELIVERED').length}</div>
                             <p className="text-xs text-muted-foreground">Lifetime orders</p>
                         </CardContent>
                     </Card>
@@ -120,16 +131,20 @@ export default function DashboardPage() {
                                                     <Package className="h-5 w-5" />
                                                 </div>
                                                 <div className="space-y-1 flex-1">
-                                                    <p className="text-sm font-medium leading-none">{Array.isArray(order.items) && order.items[0]?.product ? order.items[0].product.title : (order.items && typeof order.items === 'string' ? JSON.parse(order.items)[0]?.title : 'Order #' + order.id)}</p>
+                                                    <p className="text-sm font-medium leading-none">
+                                                        {Array.isArray(order.items) && order.items[0]
+                                                            ? order.items[0].name
+                                                            : 'Order #' + order.id}
+                                                    </p>
                                                     <p className="text-sm text-muted-foreground">
-                                                        Placed on {new Date(order.createdAt).toLocaleDateString()}
+                                                        {order.createdAt ? `Placed on ${new Date(order.createdAt).toLocaleDateString()}` : 'Date unknown'}
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center gap-4">
-                                                    <Badge variant={order.status === 'Delivered' ? 'secondary' : order.status === 'In Transit' ? 'default' : 'outline'} className={order.status === 'In Transit' ? 'bg-blue-500 hover:bg-blue-600' : ''}>
+                                                    <Badge variant={order.status === 'DELIVERED' ? 'secondary' : order.status === 'SHIPPED' ? 'default' : 'outline'} className={order.status === 'SHIPPED' ? 'bg-blue-500 hover:bg-blue-600' : ''}>
                                                         {order.status}
                                                     </Badge>
-                                                    <div className="font-medium">₦{Number(order.totalAmount).toLocaleString()}</div>
+                                                    <div className="font-medium">₦{Number(order.total || 0).toLocaleString()}</div>
                                                 </div>
                                             </div>
                                         ))

@@ -5,9 +5,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Timer, Star, Truck, Check, ShieldCheck } from "lucide-react";
+import { Timer, Star, Truck, ShieldCheck, Check } from "lucide-react";
 import { apiRequest } from '@/lib/api';
 import { toast } from 'sonner';
+import { Bid } from '@/lib/types';
+import { useCallback } from 'react';
 
 interface CourierAssignmentModalProps {
     isOpen: boolean;
@@ -17,8 +19,8 @@ interface CourierAssignmentModalProps {
     onAssign: () => void;
 }
 
-export function CourierAssignmentModal({ isOpen, onClose, orderId, jobId, onAssign }: CourierAssignmentModalProps) {
-    const [bids, setBids] = useState<any[]>([]);
+export function CourierAssignmentModal({ isOpen, onClose, jobId, onAssign }: CourierAssignmentModalProps) {
+    const [bids, setBids] = useState<Bid[]>([]);
     const [loading, setLoading] = useState(true);
     const [assigning, setAssigning] = useState<string | null>(null);
 
@@ -27,7 +29,7 @@ export function CourierAssignmentModal({ isOpen, onClose, orderId, jobId, onAssi
     // In our schema, Order has One-to-One LogisticsJob.
     // The previous page likely has access to the logistics info.
 
-    const fetchBids = async () => {
+    const fetchBids = useCallback(async () => {
         if (!jobId) return;
         setLoading(true);
         try {
@@ -41,13 +43,13 @@ export function CourierAssignmentModal({ isOpen, onClose, orderId, jobId, onAssi
         } finally {
             setLoading(false);
         }
-    };
+    }, [jobId]);
 
     useEffect(() => {
         if (isOpen && jobId) {
             fetchBids();
         }
-    }, [isOpen, jobId]);
+    }, [isOpen, jobId, fetchBids]);
 
     const handleAssign = async (courierId: string) => {
         if (!jobId) return;

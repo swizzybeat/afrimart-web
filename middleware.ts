@@ -4,7 +4,6 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const role = request.cookies.get('role')?.value;
-    const token = request.cookies.get('token')?.value; // Note: We might want to sync token to cookie too if needed
 
     // Redirect unauthenticated users from protected routes
     const isProtectedRoute = pathname.startsWith('/admin') ||

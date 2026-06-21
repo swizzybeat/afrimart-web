@@ -26,7 +26,8 @@ export default function Navbar() {
     };
 
     useEffect(() => {
-        checkAuth();
+        const initAuth = () => checkAuth();
+        initAuth();
 
         // Listen for custom auth events to update state instantly
         const handleAuthChange = () => checkAuth();

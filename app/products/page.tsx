@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { apiRequest } from '@/lib/api';
+import { VendorProduct } from '@/lib/types';
+import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,11 +13,11 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 
 export default function ProductListingPage() {
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState<VendorProduct[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
 
-    const fetchProducts = async (query = '') => {
+    const fetchProducts = useCallback(async (query = '') => {
         setLoading(true);
         try {
             const res = await apiRequest(`/products?q=${query}`);
@@ -29,11 +31,11 @@ export default function ProductListingPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchProducts();
-    }, []);
+    }, [fetchProducts]);
 
     const addToCart = async (productId: number) => {
         try {
@@ -106,13 +108,14 @@ export default function ProductListingPage() {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {products.map((item: any) => (
+                            {products.map((item: VendorProduct) => (
                                 <Card key={item.id} className="group overflow-hidden border-none shadow-sm hover:shadow-xl transition-all duration-300 rounded-2xl bg-white dark:bg-gray-800">
                                     <div className="relative aspect-square bg-gray-100 overflow-hidden">
-                                        <img
-                                            src={JSON.parse(item.images)?.[0] || 'https://via.placeholder.com/400'}
+                                        <Image
+                                            src={JSON.parse(item.images)?.[0] || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c'}
                                             alt={item.baseProduct.name}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                            fill
+                                            className="object-cover group-hover:scale-110 transition-transform duration-500"
                                         />
                                         <Badge className="absolute top-3 left-3 bg-white/90 text-black hover:bg-white border-none flex items-center gap-1">
                                             <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" /> {item.rating || 'N/A'}
