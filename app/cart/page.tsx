@@ -1,34 +1,37 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { apiRequest } from '@/lib/api';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ShoppingBasket, Trash2, Plus, Minus, ArrowRight, Wallet } from "lucide-react";
+import Image from 'next/image';
+import { Cart, CartItem } from '@/lib/types';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
 export default function CartPage() {
-    const [cart, setCart] = useState<any>(null);
+    const [cart, setCart] = useState<Cart | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const fetchCart = async () => {
+    const fetchCart = useCallback(async () => {
         try {
             const res = await apiRequest('/cart');
             if (res.ok) {
                 const data = await res.json();
                 setCart(data);
             }
-        } catch (err) {
+        } catch {
             toast.error("Failed to load cart");
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchCart();
-    }, []);
+    }, [fetchCart]);
 
     const updateQuantity = async (itemId: number, newQty: number) => {
         if (newQty < 1) return;
@@ -40,10 +43,10 @@ export default function CartPage() {
             if (res.ok) {
                 fetchCart();
             } else {
-                const err = await res.json();
-                toast.error(err.detail || "Quantity update failed");
+                const err = await res.json().catch(() => ({ detail: "Quantity update failed" }));
+                toast.error(err.detail);
             }
-        } catch (err) {
+        } catch {
             toast.error("An error occurred");
         }
     };
@@ -55,7 +58,7 @@ export default function CartPage() {
                 fetchCart();
                 toast.success("Item removed");
             }
-        } catch (err) {
+        } catch {
             toast.error("Failed to remove item");
         }
     };
@@ -68,7 +71,7 @@ export default function CartPage() {
                 fetchCart();
                 toast.success("Cart cleared");
             }
-        } catch (err) {
+        } catch {
             toast.error("Failed to clear cart");
         }
     };
@@ -82,7 +85,7 @@ export default function CartPage() {
                     <ShoppingBasket className="h-10 w-10 text-gray-400" />
                 </div>
                 <h2 className="text-3xl font-bold mb-4">Your cart is empty</h2>
-                <p className="text-muted-foreground mb-8">Looks like you haven't added anything yet. Discover something amazing in the marketplace!</p>
+                <p className="text-muted-foreground mb-8">Looks like you haven&apos;t added anything yet. Discover something amazing in the marketplace!</p>
                 <Link href="/products">
                     <Button className="bg-green-600 hover:bg-green-700 h-12 px-8 rounded-full font-bold">
                         Browse Products
@@ -104,14 +107,16 @@ export default function CartPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                 {/* Items List */}
                 <div className="lg:col-span-2 space-y-6">
-                    {cart.items.map((item: any) => (
+                    {cart.items.map((item: CartItem) => (
                         <Card key={item.id} className="border-none bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow rounded-2xl">
                             <CardContent className="p-6">
                                 <div className="flex gap-6">
-                                    <div className="h-24 w-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
-                                        <img
-                                            src={JSON.parse(item.vendorProduct.images)?.[0]}
-                                            className="w-full h-full object-cover"
+                                    <div className="h-24 w-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 relative">
+                                        <Image
+                                            src={JSON.parse(item.vendorProduct.images)?.[0] || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c'}
+                                            alt={item.vendorProduct.baseProduct.name}
+                                            fill
+                                            className="object-cover"
                                         />
                                     </div>
                                     <div className="flex-1 min-w-0">

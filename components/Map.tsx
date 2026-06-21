@@ -52,10 +52,8 @@ export default function MapComponent({ compact = false }: MapProps) {
     const [selectedVendorId, setSelectedVendorId] = useState<number | null>(null);
     const [mapCenter, setMapCenter] = useState<[number, number]>([6.5244, 3.3792]);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
     useEffect(() => {
-        setIsMounted(true);
+        const init = () => setIsMounted(true); init();
 
         // Geolocation
         if (navigator.geolocation) {
