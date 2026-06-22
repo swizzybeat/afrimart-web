@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit3, Trash2, Package, Search, ExternalLink } from 'lucide-react';
+import { Plus, Edit3, Trash2, Search, ExternalLink } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import Image from 'next/image';
 import { toast } from 'sonner';
 
 export default function VendorProductsPage() {
@@ -73,8 +74,13 @@ export default function VendorProductsPage() {
                                 products.map((product) => (
                                     <TableRow key={product.id} className="hover:bg-gray-50/50 transition-colors">
                                         <TableCell className="px-6">
-                                            <div className="h-12 w-12 bg-gray-100 rounded-lg overflow-hidden border">
-                                                <img src={JSON.parse(product.images)?.[0]} className="w-full h-full object-cover" />
+                                            <div className="h-12 w-12 bg-gray-100 rounded-lg overflow-hidden border relative">
+                                                <Image
+                                                    src={JSON.parse(product.images)?.[0]}
+                                                    alt={product.baseProduct.name}
+                                                    fill
+                                                    className="object-cover"
+                                                />
                                             </div>
                                         </TableCell>
                                         <TableCell className="px-6">
