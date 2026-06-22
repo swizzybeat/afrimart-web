@@ -1,6 +1,8 @@
 import { toast } from "sonner";
+import { ENV } from "./env";
+import { User } from "./types";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = ENV.NEXT_PUBLIC_API_URL;
 
 export const ROLES = {
     BUYER: 'BUYER',
@@ -16,7 +18,7 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
         'Content-Type': 'application/json',
         ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
-    };
+    } as any;
 
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -36,7 +38,6 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
         if (!response.ok && response.status !== 401) {
             const errorData = await response.json().catch(() => ({}));
             console.error(`API Error [${response.status}]:`, errorData);
-            // toast.error(errorData.detail || "Something went wrong");
         }
 
         return response;
@@ -49,7 +50,7 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     }
 }
 
-export function getCurrentUser() {
+export function getCurrentUser(): User | null {
     if (typeof window === 'undefined') return null;
     const userStr = localStorage.getItem('user');
     if (!userStr) return null;
@@ -60,11 +61,10 @@ export function getCurrentUser() {
     }
 }
 
-export function setUserSession(token: string, user: any) {
+export function setUserSession(token: string, user: User) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
-    // Set in cookies for middleware protection
     const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
     document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax`;
     document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax`;

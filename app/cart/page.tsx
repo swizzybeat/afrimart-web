@@ -3,13 +3,16 @@
 import { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ShoppingBasket, Trash2, Plus, Minus, ArrowRight, Wallet } from "lucide-react";
 import Link from 'next/link';
+import Image from 'next/image';
 import { toast } from 'sonner';
+import { Cart, CartItem } from '@/lib/types';
 
 export default function CartPage() {
-    const [cart, setCart] = useState<any>(null);
+    const [cart, setCart] = useState<Cart | null>(null);
     const [loading, setLoading] = useState(true);
 
     const fetchCart = async () => {
@@ -73,7 +76,12 @@ export default function CartPage() {
         }
     };
 
-    if (loading) return <div className="p-20 text-center">Loading your collection...</div>;
+    if (loading) return (
+        <div className="p-20 text-center" role="status">
+            <h1 className="sr-only">Loading Cart</h1>
+            Loading your collection...
+        </div>
+    );
 
     if (!cart || cart.items.length === 0) {
         return (
@@ -104,14 +112,16 @@ export default function CartPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                 {/* Items List */}
                 <div className="lg:col-span-2 space-y-6">
-                    {cart.items.map((item: any) => (
+                    {cart.items.map((item: CartItem) => (
                         <Card key={item.id} className="border-none bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow rounded-2xl">
                             <CardContent className="p-6">
                                 <div className="flex gap-6">
-                                    <div className="h-24 w-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
-                                        <img
+                                    <div className="h-24 w-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 relative">
+                                        <Image
                                             src={JSON.parse(item.vendorProduct.images)?.[0]}
-                                            className="w-full h-full object-cover"
+                                            alt={item.vendorProduct.baseProduct.name}
+                                            fill
+                                            className="object-cover"
                                         />
                                     </div>
                                     <div className="flex-1 min-w-0">
