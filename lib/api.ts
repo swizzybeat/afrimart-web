@@ -1,6 +1,8 @@
 import { toast } from "sonner";
+import { User } from "./types";
+import { ENV } from "./env";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = ENV.NEXT_PUBLIC_API_URL;
 
 export const ROLES = {
     BUYER: 'BUYER',
@@ -12,14 +14,18 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
-    const headers = {
+    // Security: Ensure we only send the token to our own API origin
+    const isInternalRequest = !endpoint.startsWith('http') || endpoint.startsWith(API_BASE_URL);
+
+    const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        ...options.headers,
+        ...(token && isInternalRequest ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(options.headers as Record<string, string>),
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -49,7 +55,7 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     }
 }
 
-export function getCurrentUser() {
+export function getCurrentUser(): User | null {
     if (typeof window === 'undefined') return null;
     const userStr = localStorage.getItem('user');
     if (!userStr) return null;
@@ -60,7 +66,7 @@ export function getCurrentUser() {
     }
 }
 
-export function setUserSession(token: string, user: any) {
+export function setUserSession(token: string, user: User) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));

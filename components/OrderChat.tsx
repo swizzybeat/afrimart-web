@@ -6,8 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Send } from 'lucide-react';
 
+interface Message {
+    id: number;
+    content: string;
+    sender: {
+        fullName: string;
+        role: string;
+    };
+}
+
 export default function OrderChat({ orderId }: { orderId: string }) {
-    const [messages, setMessages] = useState<any[]>([]);
+    const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -29,6 +38,9 @@ export default function OrderChat({ orderId }: { orderId: string }) {
 
     useEffect(() => {
         fetchMessages();
+    }, [orderId]);
+
+    useEffect(() => {
         const interval = setInterval(fetchMessages, 5000); // Polling every 5s
         return () => clearInterval(interval);
     }, [orderId]);
@@ -39,7 +51,7 @@ export default function OrderChat({ orderId }: { orderId: string }) {
         }
     }, [messages]);
 
-    const handleSend = async (e: any) => {
+    const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newMessage.trim()) return;
 
