@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut } from "lucide-react";
+import { ShoppingCart, MapPin, User, Menu, MessageSquare, LogOut, Home, Grid, Briefcase } from "lucide-react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Navbar() {
     const router = useRouter();
@@ -26,8 +27,11 @@ export default function Navbar() {
     };
 
     useEffect(() => {
+        // Run check on mount
         checkAuth();
+    }, []);
 
+    useEffect(() => {
         // Listen for custom auth events to update state instantly
         const handleAuthChange = () => checkAuth();
         window.addEventListener('auth-change', handleAuthChange);
@@ -129,10 +133,72 @@ export default function Navbar() {
                         </div>
                     )}
 
-                    {/* Mobile Menu Button - Placeholder */}
-                    <Button variant="ghost" size="icon" className="md:hidden">
-                        <Menu className="h-5 w-5" />
-                    </Button>
+                    {/* Mobile Menu Button */}
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open Menu">
+                                <Menu className="h-5 w-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="left" className="w-[300px] p-0">
+                            <SheetHeader className="p-6 border-b text-left">
+                                <SheetTitle className="flex items-center gap-2">
+                                    <div className="h-8 w-8 bg-green-600 rounded-lg flex items-center justify-center">
+                                        <span className="text-white font-bold text-lg">A</span>
+                                    </div>
+                                    <span className="font-bold text-xl tracking-tight">Afrimart</span>
+                                </SheetTitle>
+                            </SheetHeader>
+                            <div className="flex flex-col py-6">
+                                <Link href="/" className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-gray-900">
+                                    <Home className="h-5 w-5 text-green-600" /> Home
+                                </Link>
+                                <Link href="/map" className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-gray-900">
+                                    <MapPin className="h-5 w-5 text-green-600" /> Near Me
+                                </Link>
+                                <Link href="/categories" className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-gray-900">
+                                    <Grid className="h-5 w-5 text-green-600" /> Categories
+                                </Link>
+                                {(!userRole || userRole === 'BUYER') && (
+                                    <Link href="/sell" className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-gray-900">
+                                        <Briefcase className="h-5 w-5 text-green-600" /> Become a Seller
+                                    </Link>
+                                )}
+                                {isLoggedIn && (
+                                    <>
+                                        <div className="my-2 border-t border-gray-100"></div>
+                                        <Link href="/messages" className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-gray-900">
+                                            <MessageSquare className="h-5 w-5 text-green-600" /> Messages
+                                        </Link>
+                                        <Link href={
+                                            userRole === 'VENDOR' ? '/vendor/dashboard' :
+                                                userRole === 'COURIER' ? '/courier/deliveries' :
+                                                    userRole === 'ADMIN' ? '/admin/dashboard' :
+                                                        '/dashboard'
+                                        } className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-gray-900">
+                                            <User className="h-5 w-5 text-green-600" /> My Account
+                                        </Link>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors font-bold text-red-600 text-left w-full"
+                                        >
+                                            <LogOut className="h-5 w-5" /> Logout
+                                        </button>
+                                    </>
+                                )}
+                                {!isLoggedIn && (
+                                    <div className="px-6 mt-6 space-y-3">
+                                        <Link href="/auth/login" className="block">
+                                            <Button variant="outline" className="w-full rounded-xl h-12 font-bold border-2">Sign In</Button>
+                                        </Link>
+                                        <Link href="/auth/register" className="block">
+                                            <Button className="w-full rounded-xl h-12 font-bold bg-green-600 hover:bg-green-700">Join Afrimart</Button>
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </div>
         </header>

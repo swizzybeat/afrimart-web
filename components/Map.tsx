@@ -56,7 +56,9 @@ export default function MapComponent({ compact = false }: MapProps) {
 
     useEffect(() => {
         setIsMounted(true);
+    }, []);
 
+    useEffect(() => {
         // Geolocation
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(

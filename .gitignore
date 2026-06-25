@@ -39,6 +39,11 @@ Thumbs.db
 *.swo
 *~
 
+# Playwright
+playwright-report/
+test-results/
+.last-run.json
+
 # Build artifacts
 build.log
 build.txt

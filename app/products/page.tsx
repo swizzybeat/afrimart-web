@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Star, Truck, ShoppingCart, MapPin } from "lucide-react";
 import Link from 'next/link';
+import Image from 'next/image';
 import { toast } from 'sonner';
 
 export default function ProductListingPage() {
@@ -101,7 +102,7 @@ export default function ProductListingPage() {
                         </div>
                     ) : products.length === 0 ? (
                         <div className="text-center py-20">
-                            <p className="text-lg text-muted-foreground">No products found for "{search}"</p>
+                            <p className="text-lg text-muted-foreground">No products found for &quot;{search}&quot;</p>
                             <Button variant="link" onClick={() => fetchProducts('')}>Clear search</Button>
                         </div>
                     ) : (
@@ -109,12 +110,13 @@ export default function ProductListingPage() {
                             {products.map((item: any) => (
                                 <Card key={item.id} className="group overflow-hidden border-none shadow-sm hover:shadow-xl transition-all duration-300 rounded-2xl bg-white dark:bg-gray-800">
                                     <div className="relative aspect-square bg-gray-100 overflow-hidden">
-                                        <img
+                                        <Image
                                             src={JSON.parse(item.images)?.[0] || 'https://via.placeholder.com/400'}
                                             alt={item.baseProduct.name}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                            fill
+                                            className="object-cover group-hover:scale-110 transition-transform duration-500"
                                         />
-                                        <Badge className="absolute top-3 left-3 bg-white/90 text-black hover:bg-white border-none flex items-center gap-1">
+                                        <Badge className="absolute top-3 left-3 bg-white/90 text-black hover:bg-white border-none flex items-center gap-1 z-10">
                                             <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" /> {item.rating || 'N/A'}
                                         </Badge>
                                     </div>
