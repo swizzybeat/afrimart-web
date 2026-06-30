@@ -1,6 +1,7 @@
 import { toast } from "sonner";
+import { ENV } from "./env";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = ENV.NEXT_PUBLIC_API_URL;
 
 export const ROLES = {
     BUYER: 'BUYER',
@@ -12,14 +13,20 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
+    // Ensure we are sending to our own API origin to prevent token leakage
+    const targetUrl = endpoint.startsWith('http') ? new URL(endpoint) : new URL(`${API_BASE_URL}${endpoint}`);
+    const apiOrigin = new URL(API_BASE_URL).origin;
+
+    const isInternal = targetUrl.origin === apiOrigin;
+
     const headers = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(token && isInternal ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const response = await fetch(targetUrl.toString(), {
             ...options,
             headers,
         });
