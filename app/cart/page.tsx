@@ -3,9 +3,11 @@
 import { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ShoppingBasket, Trash2, Plus, Minus, ArrowRight, Wallet } from "lucide-react";
 import Link from 'next/link';
+import Image from 'next/image';
 import { toast } from 'sonner';
 
 export default function CartPage() {
@@ -108,10 +110,12 @@ export default function CartPage() {
                         <Card key={item.id} className="border-none bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow rounded-2xl">
                             <CardContent className="p-6">
                                 <div className="flex gap-6">
-                                    <div className="h-24 w-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
-                                        <img
-                                            src={JSON.parse(item.vendorProduct.images)?.[0]}
-                                            className="w-full h-full object-cover"
+                                    <div className="h-24 w-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 relative">
+                                        <Image
+                                            src={JSON.parse(item.vendorProduct.images)?.[0] || 'https://via.placeholder.com/150'}
+                                            alt={item.vendorProduct.baseProduct.name}
+                                            fill
+                                            className="object-cover"
                                         />
                                     </div>
                                     <div className="flex-1 min-w-0">
