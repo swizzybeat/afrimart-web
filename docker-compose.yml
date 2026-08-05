@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NODE_ENV=production
+    restart: always
+
+  # Optional local mock or actual backend service API
+  # api:
+  #   image: python:3.10-alpine
+  #   ports:
+  #     - "8000:8000"
+  #   ...
