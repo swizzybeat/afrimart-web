@@ -9,7 +9,7 @@ import { DollarSign, Wallet, ArrowUpCircle, Download, FileText, CheckCircle2 } f
 import { Button } from '@/components/ui/button';
 
 export default function VendorEarningsPage() {
-    const [stats, setStats] = useState({
+    const [stats] = useState({
         totalEarned: 1850000,
         pendingPayout: 320000,
         lastPayout: 450000,

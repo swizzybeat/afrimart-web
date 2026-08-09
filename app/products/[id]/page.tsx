@@ -95,7 +95,7 @@ export default function ProductDetailsPage() {
                         <div className="flex items-center gap-4 text-sm font-medium">
                             <div className="flex items-center text-yellow-500">
                                 <Star className="h-4 w-4 fill-current" />
-                                <span className="ml-1 text-gray-900">{product.rating || '4.5'}</span>
+                                <span className="ml-1 text-gray-900">{product.rating || "4.5"}</span>
                             </div>
                             <span className="text-muted-foreground">|</span>
                             <span className="text-green-600">Local Pickup Ready</span>
@@ -168,7 +168,7 @@ export default function ProductDetailsPage() {
                                     <Store className="h-6 w-6 text-green-600" />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-lg">{product.vendor?.fullName || 'Neighborhood Vendor'}</h3>
+                                    <h3 className="font-bold text-lg">{product.vendor?.fullName || "Neighborhood Vendor"}</h3>
                                     <div className="flex items-center justify-between">
                                         <p className="text-xs text-muted-foreground flex items-center gap-1">
                                             <MapPin className="h-3 w-3" /> Based in Lagos

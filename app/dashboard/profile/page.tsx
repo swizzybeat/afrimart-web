@@ -127,8 +127,8 @@ export default function ProfilePage() {
                         {isBusiness && (
                             <div className="pt-6 border-t mt-6">
                                 <h3 className="font-black text-xs uppercase tracking-[0.2em] text-green-600 mb-6 flex items-center gap-2">
-                                    {user.role === 'COURIER' ? <Truck className="h-4 w-4" /> : <Briefcase className="h-4 w-4" />}
-                                    {user.role === 'VENDOR' ? 'Store Configuration' : 'Fleet Information'}
+                                        {user.role === 'COURIER' ? <Truck className="h-4 w-4" /> : <Briefcase className="h-4 w-4" />}
+                                        {user.role === 'VENDOR' ? 'Store Configuration' : 'Fleet Information'}
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                                     <div className="space-y-2">
