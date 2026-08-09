@@ -36,7 +36,7 @@ export default function OrderTrackingPage() {
     const fetchOrder = async () => {
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             const res = await fetch(`${API_URL}/orders/${params.id}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -64,7 +64,7 @@ export default function OrderTrackingPage() {
         setConfirming(true);
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             const res = await fetch(`${API_URL}/orders/${params.id}/confirm`, {
                 method: 'POST',
@@ -149,7 +149,7 @@ export default function OrderTrackingPage() {
                                 <div className="flex justify-between items-center text-sm">
                                     {/* 1. Ordered */}
                                     <div className="text-center">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-2 bg-green-600 text-white`}>1</div>
+                                        <div className="w-8 h-8 rounded-full flex items-center justify-center mb-2 bg-green-600 text-white">1</div>
                                         <span>Ordered</span>
                                     </div>
                                     <div className="h-1 flex-1 bg-green-200 mx-2"></div>

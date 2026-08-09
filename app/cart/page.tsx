@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ShoppingBasket, Trash2, Plus, Minus, ArrowRight, Wallet } from "lucide-react";
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -82,7 +83,7 @@ export default function CartPage() {
                     <ShoppingBasket className="h-10 w-10 text-gray-400" />
                 </div>
                 <h2 className="text-3xl font-bold mb-4">Your cart is empty</h2>
-                <p className="text-muted-foreground mb-8">Looks like you haven't added anything yet. Discover something amazing in the marketplace!</p>
+                <p className="text-muted-foreground mb-8">Looks like you haven&apos;t added anything yet. Discover something amazing in the marketplace!</p>
                 <Link href="/products">
                     <Button className="bg-green-600 hover:bg-green-700 h-12 px-8 rounded-full font-bold">
                         Browse Products

@@ -110,7 +110,7 @@ export default function RegisterPage() {
                         START YOUR <br /> <span className="text-green-600 uppercase">JOURNEY</span>
                     </h1>
                     <p className="text-gray-500 font-bold text-sm tracking-wide uppercase">
-                        Join Africa's premier hyperlocal marketplace
+                        Join Africa&apos;s premier hyperlocal marketplace
                     </p>
                 </div>
 
