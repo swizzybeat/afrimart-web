@@ -4,7 +4,10 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const role = request.cookies.get('role')?.value;
-    const token = request.cookies.get('token')?.value; // Note: We might want to sync token to cookie too if needed
+    const token = request.cookies.get('token')?.value;
+
+    // Validate token layout or existence if present (JWT is typically segment-based separated by dots)
+    const hasValidTokenStructure = token ? token.split('.').length === 3 : false;
 
     // Redirect unauthenticated users from protected routes
     const isProtectedRoute = pathname.startsWith('/admin') ||
@@ -13,7 +16,7 @@ export function middleware(request: NextRequest) {
         pathname === '/checkout' ||
         pathname === '/orders';
 
-    if (isProtectedRoute && !role) {
+    if (isProtectedRoute && (!role || !hasValidTokenStructure)) {
         return NextResponse.redirect(new URL('/auth/login', request.url));
     }
 
