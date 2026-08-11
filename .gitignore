@@ -45,3 +45,5 @@ build.txt
 build_failed.txt
 build_retry.txt
 build_retry_2.txt
+*.tsbuildinfo
+tsconfig.tsbuildinfo
