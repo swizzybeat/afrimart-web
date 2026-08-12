@@ -14,7 +14,7 @@ export default function OrderChat({ orderId }: { orderId: string }) {
     const fetchMessages = async () => {
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             const res = await fetch(`${API_URL}/messages/${orderId}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -45,7 +45,7 @@ export default function OrderChat({ orderId }: { orderId: string }) {
 
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             await fetch(`${API_URL}/messages`, {
                 method: 'POST',

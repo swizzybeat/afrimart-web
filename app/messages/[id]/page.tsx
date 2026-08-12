@@ -48,7 +48,7 @@ export default function ChatPage() {
 
         const fetchMessages = async () => {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/messages/${orderId}`, {
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/messages/${orderId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (!res.ok) throw new Error('Failed to load chat');
@@ -83,7 +83,7 @@ export default function ChatPage() {
         setSending(true);
         const token = localStorage.getItem('token');
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/messages`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/messages`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

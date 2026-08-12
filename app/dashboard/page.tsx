@@ -25,7 +25,7 @@ export default function DashboardPage() {
         }
 
         if (token) {
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             fetch(`${API_URL}/orders`, {
                 headers: {
                     Authorization: `Bearer ${token}`

@@ -36,7 +36,7 @@ export default function CreateProductPage() {
             const token = localStorage.getItem('token');
             if (!token) throw new Error('Not authenticated');
 
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             const res = await fetch(`${API_URL}/products`, {
                 method: 'POST',

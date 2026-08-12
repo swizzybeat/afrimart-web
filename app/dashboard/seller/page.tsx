@@ -17,7 +17,7 @@ export default function SellerDashboard() {
                 if (!token) return;
 
                 const headers = { Authorization: `Bearer ${token}` };
-                const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+                const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
                 // Fetch Orders
                 const ordersRes = await fetch(`${API_URL}/orders`, { headers });

@@ -12,7 +12,7 @@ export default function CourierHistoryPage() {
     useEffect(() => {
         const fetchHistory = async () => {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             try {
                 const res = await fetch(`${API_URL}/logistics/history`, {
                     headers: { 'Authorization': `Bearer ${token}` }
