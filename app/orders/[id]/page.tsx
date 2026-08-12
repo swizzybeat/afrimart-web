@@ -36,7 +36,7 @@ export default function OrderTrackingPage() {
     const fetchOrder = async () => {
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             const res = await fetch(`${API_URL}/orders/${params.id}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -64,7 +64,7 @@ export default function OrderTrackingPage() {
         setConfirming(true);
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             const res = await fetch(`${API_URL}/orders/${params.id}/confirm`, {
                 method: 'POST',

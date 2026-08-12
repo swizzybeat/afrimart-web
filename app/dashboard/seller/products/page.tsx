@@ -14,7 +14,7 @@ export default function SellerProductsPage() {
             if (!token) return;
 
             try {
-                const res = await fetch('http://localhost:3000/products/my-products', {
+                const res = await fetch('http://localhost:8000/products/my-products', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await res.json();
@@ -33,7 +33,7 @@ export default function SellerProductsPage() {
 
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             const res = await fetch(`${API_URL}/products/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }

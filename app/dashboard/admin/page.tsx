@@ -15,7 +15,7 @@ export default function AdminDashboardPage() {
             const token = localStorage.getItem('token');
             if (!token) return;
 
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             const res = await fetch(`${API_URL}/vendors/pending`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -38,7 +38,7 @@ export default function AdminDashboardPage() {
     const approveVendor = async (id: string) => {
         try {
             const token = localStorage.getItem('token');
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
             const res = await fetch(`${API_URL}/vendors/approve/${id}`, {
                 method: 'PUT',

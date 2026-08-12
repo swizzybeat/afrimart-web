@@ -25,7 +25,7 @@ export default function CourierDashboard() {
 
     useEffect(() => {
         const fetchJobs = async () => {
-            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+            const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             try {
                 const res = await fetch(`${API_URL}/logistics/jobs`);
                 const data = await res.json();
@@ -44,7 +44,7 @@ export default function CourierDashboard() {
     const acceptJob = async (id: string) => {
         const token = localStorage.getItem('token');
         if (!token) return alert('Please login as a courier');
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
         try {
             const res = await fetch(`${API_URL}/logistics/jobs/${id}/accept`, {
@@ -60,7 +60,7 @@ export default function CourierDashboard() {
 
     const updateStatus = async (id: string, status: string) => {
         const token = localStorage.getItem('token');
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
         try {
             const res = await fetch(`${API_URL}/logistics/jobs/${id}/status`, {
                 method: 'PATCH',
