@@ -12,9 +12,21 @@ export const ROLES = {
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
+    // Secure token leakage check: only send authorization token if target URL is internal or relative
+    let isInternal = true;
+    if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+        try {
+            const targetOrigin = new URL(endpoint).origin;
+            const allowedOrigin = new URL(API_BASE_URL).origin;
+            isInternal = targetOrigin === allowedOrigin;
+        } catch {
+            isInternal = false;
+        }
+    }
+
     const headers = {
         'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(token && isInternal ? { 'Authorization': `Bearer ${token}` } : {}),
         ...options.headers,
     };
 
@@ -26,10 +38,7 @@ export async function apiRequest(endpoint: string, options: RequestInit = {}) {
 
         if (response.status === 401) {
             if (typeof window !== 'undefined') {
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-                document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
-                window.location.href = '/auth/login';
+                logout();
             }
         }
 
@@ -60,12 +69,24 @@ export function getCurrentUser() {
     }
 }
 
+export function logout() {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
+    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC";
+    window.dispatchEvent(new CustomEvent('auth-change'));
+    window.location.href = '/auth/login';
+}
+
 export function setUserSession(token: string, user: any) {
     if (typeof window === 'undefined') return;
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
     // Set in cookies for middleware protection
     const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = `role=${user.role}; path=/; expires=${expires}; samesite=lax`;
-    document.cookie = `token=${token}; path=/; expires=${expires}; samesite=lax`;
+    const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `role=${user.role}; path=/; expires=${expires}; SameSite=Lax${secureFlag}`;
+    document.cookie = `token=${token}; path=/; expires=${expires}; SameSite=Lax${secureFlag}`;
+    window.dispatchEvent(new CustomEvent('auth-change'));
 }
